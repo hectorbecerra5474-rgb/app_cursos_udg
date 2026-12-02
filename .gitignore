@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.apk
+content_pipeline/data/
+content_pipeline/*.json
+cursos_app/.dart_tool/ 
+cursos_app/build/ 
+cursos_app/.dart_tool/ 
+cursos_app/build/ 
