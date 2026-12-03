@@ -46,19 +46,17 @@ class BlockchainVerifierService {
     required String estudiante,
     required String curso,
     required String institucion,
-    required String registroOficial,
     required double calificacion,
     required String fechaIso,
   }) {
-    final canonical = jsonEncode({
-      'folio': folio,
-      'estudiante': estudiante,
-      'curso': curso,
-      'institucion': institucion,
-      'registro_oficial': registroOficial,
-      'calificacion': double.parse(calificacion.toStringAsFixed(2)),
-      'fecha_iso': fechaIso,
-    });
+    final canonical = [
+      folio.trim(),
+      estudiante.trim(),
+      curso.trim(),
+      institucion.trim(),
+      calificacion.toStringAsFixed(2),
+      fechaIso.trim(),
+    ].join('|');
     return sha256.convert(utf8.encode(canonical)).toString();
   }
 
@@ -84,11 +82,15 @@ class BlockchainVerifierService {
         final estudiante = (map['estudiante'] ?? '').toString();
         final curso = (map['curso'] ?? '').toString();
         final institucion = (map['institucion'] ?? '').toString();
-        final registroOficial = (map['registro_oficial'] ?? '').toString();
-        final calificacion = parseSafeDouble(map['calificacion'], fallback: 100);
-        final fechaIso = (map['fecha_iso'] ?? '').toString();
-        final expectedHash = (map['hash_sha256'] ?? '').toString().toLowerCase();
-        final txId = (map['tx_id'] ?? '').toString();
+        final calificacion = parseSafeDouble(
+          map['calificacion'] ?? map['puntaje'],
+          fallback: 100,
+        );
+        final fechaIso =
+            (map['fecha_iso'] ?? map['fecha_emision'] ?? '').toString();
+        final expectedHash =
+            (map['hash_sha256'] ?? map['hash'] ?? '').toString().toLowerCase();
+        final txId = (map['tx_id'] ?? map['tx_hash'] ?? '').toString();
         final firma = (map['firma_digital'] ?? '').toString();
 
         final calculatedHash = computeCanonicalSha256(
@@ -96,7 +98,6 @@ class BlockchainVerifierService {
           estudiante: estudiante,
           curso: curso,
           institucion: institucion,
-          registroOficial: registroOficial,
           calificacion: calificacion,
           fechaIso: fechaIso,
         );

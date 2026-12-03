@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Módulo 2: Filtros y Límites Específicos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .lang-pills { display: flex; gap: 6px; }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 8px; line-height: 1.3; }
+    .lead { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+    .section-title {
+      font-size: 1.05rem;
+      margin: 22px 0 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0; }
+    .kind-pill {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .decl-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .explanation { font-size: 0.92rem; color: #e2e8f0; margin: 0 0 10px; }
+    .math-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      text-align: center;
+      font-size: 0.98rem;
+    }
+    pre.lean-code {
+      margin: 0 0 10px;
+      padding: 11px 12px;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.2px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .meta-source { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+    .deps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .deps-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .chip {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: #bae6fd;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #0f172a; font-weight: 700; }
+    .dep-card {
+      margin-top: 10px;
+      background: #0b1324;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: none;
+    }
+    .dep-card.open { display: block; }
+    .dep-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .dep-card-label { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .dep-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .challenge-card {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .option-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f172a;
+      margin-top: 6px;
+    }
+    .complete-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--ok);
+      color: #052e16;
+      margin-top: 18px;
+    }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .feedback.ok { display: block; background: var(--ok-soft); border: 1px solid var(--ok); color: #bbf7d0; }
+    .feedback.err { display: block; background: var(--err-soft); border: 1px solid var(--err); color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span id="course-badge" class="badge"></span>
+      <div class="lang-pills">
+        <button class="lang-btn" data-lang="es" onclick="window.setLanguage('es')">ES</button>
+        <button class="lang-btn" data-lang="en" onclick="window.setLanguage('en')">EN</button>
+        <button class="lang-btn" data-lang="pt" onclick="window.setLanguage('pt')">PT</button>
+      </div>
+    </div>
+
+    <h1 id="module-title"></h1>
+    <p id="module-desc" class="lead"></p>
+
+    <div id="objects-heading" class="section-title"></div>
+    <div id="objects-list"></div>
+
+    <div class="challenge-card">
+      <div id="challenge-heading" class="section-title" style="margin-top:0"></div>
+      <p id="challenge-question" style="margin-top:0;font-weight:600;"></p>
+      <div id="challenge-options"></div>
+      <button id="verify-btn" class="primary-btn" onclick="verifyChallenge()"></button>
+      <div id="challenge-feedback" class="feedback"></div>
+    </div>
+
+    <button id="complete-btn" class="complete-btn" onclick="completeLesson()"></button>
+    <div id="complete-toast" class="feedback"></div>
+  </div>
+
+  <script>
+    const LESSON_DATA = {"modulo": 2, "traducciones": {"es": {"titulo": "Módulo 2: Filtros y Límites Específicos", "descripcion": "Convergencia mediante filtros (Filter.atTop), sucesiones geométricas y series convergentes."}, "en": {"titulo": "Module 2: Filters and Specific Limits", "descripcion": "Filter-based convergence (Filter.atTop), geometric sequences, and convergent series."}, "pt": {"titulo": "Módulo 2: Filtros e Limites Específicos", "descripcion": "Convergência por filtros (Filter.atTop), sequências geométricas e séries convergentes."}}, "objetos": [{"nombre": "Filter.atTop", "nivel": 0, "tipo": "def", "archivo_origen": "Mathlib/Order/Filter/AtTopBot.lean", "enunciado_formal": "def atTop [Preorder α] : Filter α", "formula_latex": "\\operatorname{atTop} = \\bigcap_{a} \\{S \\mid [a, \\infty) \\subseteq S\\}", "dependencias_previas": [], "traducciones": {"es": {"titulo": "Filtro atTop (Al Infinito)", "explicacion": "Formaliza la noción de 'para todo n suficientemente grande' en cualquier preorden."}, "en": {"titulo": "atTop Filter (At Infinity)", "explicacion": "Formalizes the notion of 'for all sufficiently large n' in any preorder."}, "pt": {"titulo": "Filtro atTop (No Infinito)", "explicacion": "Formaliza a noção de 'para todo n suficientemente grande' em qualquer pré-ordem."}}}, {"nombre": "tendsto_pow_atTop_nhds_zero_of_lt_one", "nivel": 1, "tipo": "theorem", "archivo_origen": "Mathlib/Analysis/SpecificLimits/Basic.lean", "enunciado_formal": "theorem tendsto_pow_atTop_nhds_zero_of_lt_one {𝕜 : Type*} [LinearOrderedField 𝕜] [Archimedean 𝕜]     [TopologicalSpace 𝕜] [OrderTopology 𝕜] {r : 𝕜} (h₁ : 0 ≤ r) (h₂ : r < 1) :     Tendsto (fun n : ℕ ↦ r ^ n) atTop (𝓝 0)", "formula_latex": "0 \\le r < 1 \\implies \\lim_{n \\to \\infty} r^n = 0", "dependencias_previas": ["Filter.atTop"], "traducciones": {"es": {"titulo": "Límite de Sucesión Geométrica", "explicacion": "Toda potencia rⁿ con 0 ≤ r < 1 converge a 0 cuando n → ∞."}, "en": {"titulo": "Geometric Sequence Limit", "explicacion": "Every power rⁿ with 0 ≤ r < 1 converges to 0 as n → ∞."}, "pt": {"titulo": "Limite de Sequência Geométrica", "explicacion": "Toda potência rⁿ com 0 ≤ r < 1 converge a 0 quando n → ∞."}}}, {"nombre": "tendsto_inv_atTop_zero", "nivel": 1, "tipo": "theorem", "archivo_origen": "Mathlib/Analysis/SpecificLimits/Basic.lean", "enunciado_formal": "theorem tendsto_inv_atTop_zero : Tendsto (fun x : ℝ => x⁻¹) atTop (𝓝 0)", "formula_latex": "\\lim_{x \\to \\infty} \\frac{1}{x} = 0", "dependencias_previas": ["Filter.atTop", "MetricSpace"], "traducciones": {"es": {"titulo": "Límite del Recíproco", "explicacion": "Demuestra que 1/x tiende a 0 bajo el filtro atTop."}, "en": {"titulo": "Reciprocal Limit", "explicacion": "Proves that 1/x tends to 0 under the atTop filter."}, "pt": {"titulo": "Limite do Recíproco", "explicacion": "Demonstra que 1/x tende a 0 sob o filtro atTop."}}}, {"nombre": "summable_geometric_of_lt_one", "nivel": 2, "tipo": "theorem", "archivo_origen": "Mathlib/Analysis/SpecificLimits/Basic.lean", "enunciado_formal": "theorem summable_geometric_of_lt_one {r : ℝ} (h₁ : 0 ≤ r) (h₂ : r < 1) :     Summable fun n : ℕ ↦ r ^ n", "formula_latex": "0 \\le r < 1 \\implies \\sum_{n=0}^{\\infty} r^n < \\infty", "dependencias_previas": ["tendsto_pow_atTop_nhds_zero_of_lt_one"], "traducciones": {"es": {"titulo": "Convergencia de Serie Geométrica", "explicacion": "Garantiza que la serie geométrica es sumable cuando 0 ≤ r < 1."}, "en": {"titulo": "Geometric Series Convergence", "explicacion": "Guarantees that the geometric series is summable when 0 ≤ r < 1."}, "pt": {"titulo": "Convergência da Série Geométrica", "explicacion": "Garante que a série geométrica é somável quando 0 ≤ r < 1."}}}], "mini_reto": {"pregunta": {"es": "¿Qué filtro modela el comportamiento 'cuando n → ∞' en Mathlib4?", "en": "Which filter models the behavior 'as n → ∞' in Mathlib4?", "pt": "Qual filtro modela o comportamento 'quando n → ∞' no Mathlib4?"}, "opciones": {"es": ["Filter.atTop", "Filter.bot", "MetricSpace"], "en": ["Filter.atTop", "Filter.bot", "MetricSpace"], "pt": ["Filter.atTop", "Filter.bot", "MetricSpace"]}, "indice_correcto": 0, "explicacion": {"es": "`Filter.atTop` representa la familia de colas `[a, ∞)` en un preorden.", "en": "`Filter.atTop` represents the family of tails `[a, ∞)` in a preorder.", "pt": "`Filter.atTop` representa a família de caudas `[a, ∞)` em uma pré-ordem."}}, "definitions": {"Module": {"nombre": "Module", "tipo": "class", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "class Module (R : Type u) (M : Type v) [Semiring R] [AddCommMonoid M] extends DistribMulAction R M where add_smul : ∀ (r s : R) (x : M), (r + s) • x = r • x + s • x; zero_smul : ∀ x : M, (0 : R) • x = 0", "formula_latex": "(r + s) \\cdot x = r \\cdot x + s \\cdot x, \\quad 0 \\cdot x = 0", "traducciones": {"es": {"titulo": "Clase Module (Espacio Vectorial)", "explicacion": "Define un espacio vectorial cuando el anillo de escalares R es un cuerpo. Extiende la acción distributiva añadiendo distributividad de la suma escalar y anulación por cero."}, "en": {"titulo": "Module Class (Vector Space)", "explicacion": "Defines a vector space when the scalar ring R is a field. Extends distributive scalar action with scalar-addition distributivity and zero annihilation."}, "pt": {"titulo": "Classe Module (Espaço Vetorial)", "explicacion": "Define um espaço vetorial quando o anel de escalares R é um corpo. Estende a ação distributiva com distributividade da soma escalar e anulação por zero."}}}, "Module.add_smul": {"nombre": "Module.add_smul", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem Module.add_smul {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (r s : R) (x : M) : (r + s) • x = r • x + s • x", "formula_latex": "(r + s) \\cdot x = r \\cdot x + s \\cdot x", "traducciones": {"es": {"titulo": "Distributividad en Escalares", "explicacion": "Establece que multiplicar un vector por la suma de dos escalares equivale a sumar los productos individuales."}, "en": {"titulo": "Scalar Addition Distributivity", "explicacion": "States that scaling a vector by a sum of two scalars equals the sum of the individual scaled vectors."}, "pt": {"titulo": "Distributividade nos Escalares", "explicacion": "Estabelece que multiplicar um vetor pela soma de dois escalares equivale à soma dos produtos individuais."}}}, "Module.zero_smul": {"nombre": "Module.zero_smul", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem Module.zero_smul {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (x : M) : (0 : R) • x = 0", "formula_latex": "0_R \\cdot x = 0_M", "traducciones": {"es": {"titulo": "Anulación por Escalar Cero", "explicacion": "Todo vector multiplicado por el escalar cero produce el vector nulo del espacio."}, "en": {"titulo": "Zero Scalar Annihilation", "explicacion": "Any vector multiplied by the zero scalar yields the zero vector of the space."}, "pt": {"titulo": "Anulação pelo Escalar Zero", "explicacion": "Todo vetor multiplicado pelo escalar zero produz o vetor nulo do espaço."}}}, "smul_add": {"nombre": "smul_add", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem smul_add {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (r : R) (x y : M) : r • (x + y) = r • x + r • y", "formula_latex": "r \\cdot (x + y) = r \\cdot x + r \\cdot y", "traducciones": {"es": {"titulo": "Distributividad en Vectores", "explicacion": "La multiplicación escalar se distribuye sobre la suma de dos vectores."}, "en": {"titulo": "Vector Addition Distributivity", "explicacion": "Scalar multiplication distributes over the sum of two vectors."}, "pt": {"titulo": "Distributividade nos Vetores", "explicacion": "A multiplicação escalar distribui-se sobre a soma de dois vetores."}}}, "smul_zero": {"nombre": "smul_zero", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem smul_zero {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (r : R) : r • (0 : M) = 0", "formula_latex": "r \\cdot 0_M = 0_M", "traducciones": {"es": {"titulo": "Invariancia del Vector Cero", "explicacion": "Escalar el vector nulo con cualquier escalar r siempre devuelve el vector nulo."}, "en": {"titulo": "Zero Vector Invariance", "explicacion": "Scaling the zero vector by any scalar r always returns the zero vector."}, "pt": {"titulo": "Invariância do Vetor Zero", "explicacion": "Escalar o vetor nulo por qualquer escalar r sempre retorna o vetor nulo."}}}, "neg_smul": {"nombre": "neg_smul", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem neg_smul {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] (r : R) (x : M) : (-r) • x = -(r • x)", "formula_latex": "(-r) \\cdot x = -(r \\cdot x)", "traducciones": {"es": {"titulo": "Inverso Aditivo Escalar", "explicacion": "Demuestra que el opuesto del escalar produce el vector opuesto, combinando distributividad y anulación por cero."}, "en": {"titulo": "Scalar Additive Inverse", "explicacion": "Proves that negating the scalar negates the scaled vector by combining distributivity and zero annihilation."}, "pt": {"titulo": "Inverso Aditivo Escalar", "explicacion": "Demonstra que o oposto do escalar produz o vetor oposto, combinando distributividade e anulação por zero."}}}, "map_inv_natCast_smul": {"nombre": "map_inv_natCast_smul", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem map_inv_natCast_smul [AddCommMonoid M] [AddCommMonoid M₂] {F : Type*} [FunLike F M M₂]     [AddMonoidHomClass F M M₂] (f : F) (R S : Type*)     [DivisionSemiring R] [DivisionSemiring S] [Module R M]     [Module S M₂] (n : ℕ) (x : M) : f ((n⁻¹ : R) • x) = (n⁻¹ : S) • f x", "formula_latex": "f(n^{-1} \\cdot x) = n^{-1} \\cdot f(x)", "traducciones": {"es": {"titulo": "Preservación de Escalares Inversos Naturales", "explicacion": "Todo homomorfismo aditivo entre espacios sobre cuerpos preserva automáticamente la acción de recíprocos naturales n⁻¹."}, "en": {"titulo": "Preservation of Natural Inverse Scalars", "explicacion": "Every additive homomorphism between spaces over division semirings automatically preserves natural reciprocal scaling n⁻¹."}, "pt": {"titulo": "Preservação de Escalares Inversos Naturais", "explicacion": "Todo homomorfismo aditivo entre espaços sobre corpos preserva automaticamente a ação de inversos naturais n⁻¹."}}}, "map_rat_smul": {"nombre": "map_rat_smul", "tipo": "theorem", "archivo_origen": "Mathlib/Algebra/Module/Basic.lean", "enunciado_formal": "theorem map_rat_smul [AddCommGroup M] [AddCommGroup M₂]     [_instM : Module ℚ M] [_instM₂ : Module ℚ M₂]     {F : Type*} [FunLike F M M₂] [AddMonoidHomClass F M M₂]     (f : F) (c : ℚ) (x : M) : f (c • x) = c • f x", "formula_latex": "f(c \\cdot x) = c \\cdot f(x), \\quad \\forall c \\in \\mathbb{Q}", "traducciones": {"es": {"titulo": "Q-Linealidad Automática", "explicacion": "Cualquier función aditiva entre espacios vectoriales sobre los racionales ℚ es automáticamente ℚ-lineal."}, "en": {"titulo": "Automatic Q-Linearity", "explicacion": "Any additive map between rational vector spaces is automatically ℚ-linear."}, "pt": {"titulo": "Q-Linearidade Automática", "explicacion": "Qualquer função aditiva entre espaços vetoriais sobre os racionais ℚ é automaticamente ℚ-linear."}}}, "Submodule": {"nombre": "Submodule", "tipo": "structure", "archivo_origen": "Mathlib/LinearAlgebra/Basic.lean", "enunciado_formal": "structure Submodule (R : Type u) (M : Type v) [Semiring R] [AddCommMonoid M] [Module R M] extends AddSubmonoid M, SubMulAction R M", "formula_latex": "W \\le V \\iff 0 \\in W \\land (\\forall x,y \\in W,\\, x+y \\in W) \\land (\\forall r \\in R,\\, x \\in W \\Rightarrow r\\cdot x \\in W)", "traducciones": {"es": {"titulo": "Estructura Submodule", "explicacion": "Modela un subespacio vectorial combinando submonoide aditivo y cerradura bajo la acción escalar."}, "en": {"titulo": "Submodule Structure", "explicacion": "Models a vector subspace by combining an additive submonoid with closure under scalar action."}, "pt": {"titulo": "Estrutura Submodule", "explicacion": "Modela um subespaço vetorial combinando submonoide aditivo e fechamento sob ação escalar."}}}, "Submodule.zero_mem": {"nombre": "Submodule.zero_mem", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basic.lean", "enunciado_formal": "theorem Submodule.zero_mem {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) : (0 : M) ∈ p", "formula_latex": "0 \\in p", "traducciones": {"es": {"titulo": "Pertenencia del Vector Cero", "explicacion": "Todo subespacio vectorial contiene necesariamente al elemento neutro aditivo."}, "en": {"titulo": "Zero Membership", "explicacion": "Every vector subspace necessarily contains the additive identity element."}, "pt": {"titulo": "Pertinência do Vetor Zero", "explicacion": "Todo subespaço vetorial contém necessariamente o elemento neutro aditivo."}}}, "Submodule.add_mem": {"nombre": "Submodule.add_mem", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basic.lean", "enunciado_formal": "theorem Submodule.add_mem {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) {x y : M} (hx : x ∈ p) (hy : y ∈ p) : x + y ∈ p", "formula_latex": "x \\in p \\land y \\in p \\implies x + y \\in p", "traducciones": {"es": {"titulo": "Cerradura bajo Suma", "explicacion": "Si dos vectores pertenecen al subespacio p, su suma también permanece en p."}, "en": {"titulo": "Closure under Addition", "explicacion": "If two vectors belong to subspace p, their sum also remains in p."}, "pt": {"titulo": "Fechamento sob Soma", "explicacion": "Se dois vetores pertencem ao subespaço p, sua soma também permanece em p."}}}, "Submodule.smul_mem": {"nombre": "Submodule.smul_mem", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basic.lean", "enunciado_formal": "theorem Submodule.smul_mem {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) (r : R) {x : M} (hx : x ∈ p) : r • x ∈ p", "formula_latex": "x \\in p \\implies r \\cdot x \\in p", "traducciones": {"es": {"titulo": "Cerradura Escalar", "explicacion": "Escalar cualquier vector del subespacio p por un elemento r ∈ R mantiene el resultado dentro de p."}, "en": {"titulo": "Scalar Closure", "explicacion": "Scaling any vector in subspace p by r ∈ R keeps the result inside p."}, "pt": {"titulo": "Fechamento Escalar", "explicacion": "Escalar qualquer vetor do subespaço p por r ∈ R mantém o resultado dentro de p."}}}, "Submodule.neg_mem": {"nombre": "Submodule.neg_mem", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basic.lean", "enunciado_formal": "theorem Submodule.neg_mem {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] (p : Submodule R M) {x : M} (hx : x ∈ p) : -x ∈ p", "formula_latex": "x \\in p \\implies -x \\in p", "traducciones": {"es": {"titulo": "Cerradura bajo Inversos", "explicacion": "Se deduce multiplicando por el escalar -1, garantizando que todo subespacio sobre un anillo sea subgrupo."}, "en": {"titulo": "Closure under Negation", "explicacion": "Follows by scaling with -1, ensuring every submodule over a ring is an additive subgroup."}, "pt": {"titulo": "Fechamento sob Opostos", "explicacion": "Deduz-se multiplicando pelo escalar -1, garantindo que todo submódulo sobre um anel seja subgrupo."}}}, "LinearMap.ker": {"nombre": "LinearMap.ker", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Basic.lean", "enunciado_formal": "def LinearMap.ker (f : M →ₗ[R] M₂) : Submodule R M := Submodule.comap f ⊥", "formula_latex": "\\ker(f) = \\{x \\in M \\mid f(x) = 0\\}", "traducciones": {"es": {"titulo": "Núcleo de un Mapa Lineal", "explicacion": "Subespacio del dominio formado por todos los vectores cuya imagen bajo f es el vector cero."}, "en": {"titulo": "Kernel of a Linear Map", "explicacion": "Subspace of the domain consisting of all vectors mapped to zero by f."}, "pt": {"titulo": "Núcleo de um Mapa Linear", "explicacion": "Subespaço do domínio formado por todos os vetores cuja imagem sob f é o vetor zero."}}}, "Submodule.exists_isCompl": {"nombre": "Submodule.exists_isCompl", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "theorem Submodule.exists_isCompl (p : Submodule K V) : ∃ q : Submodule K V, IsCompl p q", "formula_latex": "\\forall p \\le V,\\; \\exists q \\le V : p \\cap q = \\{0\\} \\land p + q = V", "traducciones": {"es": {"titulo": "Existencia de Subespacio Complementario", "explicacion": "En todo espacio vectorial sobre un cuerpo K, cada subespacio p posee un complemento directo q."}, "en": {"titulo": "Existence of Complementary Subspace", "explicacion": "In every vector space over a division ring K, every subspace p admits a direct complement q."}, "pt": {"titulo": "Existência de Subespaço Complementar", "explicacion": "Em todo espaço vetorial sobre um corpo K, cada subespaço p possui um complemento direto q."}}}, "Submodule.exists_le_ker_of_lt_top": {"nombre": "Submodule.exists_le_ker_of_lt_top", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "theorem Submodule.exists_le_ker_of_lt_top (p : Submodule K V) (hp : p < ⊤) :     ∃ (f : V →ₗ[K] K), f ≠ 0 ∧ p ≤ ker f", "formula_latex": "p < V \\implies \\exists f \\in V^* \\setminus \\{0\\},\\; p \\subseteq \\ker(f)", "traducciones": {"es": {"titulo": "Separación por Funcionales Lineales", "explicacion": "Todo subespacio propio p queda contenido en el núcleo de algún funcional lineal no nulo hacia el cuerpo K."}, "en": {"titulo": "Separation by Linear Functionals", "explicacion": "Any proper subspace p is contained in the kernel of some nonzero linear functional into K."}, "pt": {"titulo": "Separação por Funcionais Lineares", "explicacion": "Todo subespaço próprio p está contido no núcleo de algum funcional linear não nulo em K."}}}, "Submodule.span": {"nombre": "Submodule.span", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Span/Defs.lean", "enunciado_formal": "def Submodule.span (R : Type u) {M : Type v} [Semiring R] [AddCommMonoid M] [Module R M] (s : Set M) : Submodule R M := sInf { p | s ⊆ p }", "formula_latex": "\\operatorname{span}_R(S) = \\bigcap \\{p \\le M \\mid S \\subseteq p\\}", "traducciones": {"es": {"titulo": "Subespacio Generado (Span)", "explicacion": "Es el ínfimo (intersección) de todos los subespacios que contienen al conjunto s."}, "en": {"titulo": "Linear Span", "explicacion": "Defined as the infimum (intersection) of all subspaces containing the set s."}, "pt": {"titulo": "Subespaço Gerado (Span)", "explicacion": "É o ínfimo (interseção) de todos os subespaços que contêm o conjunto s."}}}, "Submodule.subset_span": {"nombre": "Submodule.subset_span", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Span/Defs.lean", "enunciado_formal": "theorem Submodule.subset_span {s : Set M} : s ⊆ Submodule.span R s", "formula_latex": "S \\subseteq \\operatorname{span}_R(S)", "traducciones": {"es": {"titulo": "Inclusión de Generadores", "explicacion": "Todo elemento del conjunto generador pertenece al subespacio que genera."}, "en": {"titulo": "Generator Inclusion", "explicacion": "Every element of the generating set belongs to its span."}, "pt": {"titulo": "Inclusão dos Geradores", "explicacion": "Todo elemento do conjunto gerador pertence ao subespaço que ele gera."}}}, "Submodule.span_le": {"nombre": "Submodule.span_le", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Span/Defs.lean", "enunciado_formal": "theorem Submodule.span_le {s : Set M} {p : Submodule R M} : Submodule.span R s ≤ p ↔ s ⊆ p", "formula_latex": "\\operatorname{span}_R(S) \\le p \\iff S \\subseteq p", "traducciones": {"es": {"titulo": "Propiedad Universal del Generado", "explicacion": "Caracteriza a span como el menor subespacio que contiene a s (inserción de Galois)."}, "en": {"titulo": "Universal Property of Span", "explicacion": "Characterizes span as the least subspace containing s (Galois insertion)."}, "pt": {"titulo": "Propriedade Universal do Gerado", "explicacion": "Caracteriza o span como o menor subespaço que contém s (inserção de Galois)."}}}, "Submodule.span_mono": {"nombre": "Submodule.span_mono", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Span/Defs.lean", "enunciado_formal": "theorem Submodule.span_mono {s t : Set M} (h : s ⊆ t) : Submodule.span R s ≤ Submodule.span R t", "formula_latex": "S \\subseteq T \\implies \\operatorname{span}_R(S) \\le \\operatorname{span}_R(T)", "traducciones": {"es": {"titulo": "Monotonía del Generado", "explicacion": "Agregar más vectores generadores nunca reduce el subespacio generado."}, "en": {"titulo": "Monotonicity of Span", "explicacion": "Adding more generating vectors never shrinks the generated subspace."}, "pt": {"titulo": "Monotonicidade do Gerado", "explicacion": "Adicionar mais vetores geradores nunca reduz o subespaço gerado."}}}, "Submodule.span_eq": {"nombre": "Submodule.span_eq", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Span/Defs.lean", "enunciado_formal": "theorem Submodule.span_eq (p : Submodule R M) : Submodule.span R (p : Set M) = p", "formula_latex": "\\operatorname{span}_R(p) = p", "traducciones": {"es": {"titulo": "Idempotencia sobre Subespacios", "explicacion": "El subespacio generado por todos los vectores de un subespacio p coincide con p."}, "en": {"titulo": "Idempotence on Subspaces", "explicacion": "The span of an existing subspace p is equal to p itself."}, "pt": {"titulo": "Idempotência sobre Subespaços", "explicacion": "O subespaço gerado por todos os vetores de um subespaço p coincide com p."}}}, "Finsupp.linearCombination": {"nombre": "Finsupp.linearCombination", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Span/Defs.lean", "enunciado_formal": "def Finsupp.linearCombination (R : Type*) {M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (v : ι → M) : (ι →₀ R) →ₗ[R] M", "formula_latex": "\\Phi_v(c) = \\sum_{i \\in \\operatorname{supp}(c)} c_i \\cdot v_i", "traducciones": {"es": {"titulo": "Combinación Lineal Finita", "explicacion": "Mapa lineal que evalúa combinaciones lineales de coeficientes con soporte finito sobre la familia v."}, "en": {"titulo": "Finite Linear Combination", "explicacion": "Linear map evaluating finitely supported scalar coefficients against the family v."}, "pt": {"titulo": "Combinação Linear Finita", "explicacion": "Mapa linear que avalia combinações lineares de coeficientes com suporte finito sobre a família v."}}}, "Submodule.mem_span_insert": {"nombre": "Submodule.mem_span_insert", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Span/Basic.lean", "enunciado_formal": "theorem Submodule.mem_span_insert {s : Set M} {x y : M} : x ∈ Submodule.span R (insert y s) ↔ ∃ a : R, ∃ z ∈ Submodule.span R s, x = a • y + z", "formula_latex": "x \\in \\operatorname{span}(S \\cup \\{y\\}) \\iff \\exists a \\in R,\\, \\exists z \\in \\operatorname{span}(S) : x = a y + z", "traducciones": {"es": {"titulo": "Pertenencia al Insertar un Vector", "explicacion": "Descompone cualquier vector de span(insert y s) como múltiplo de y más un vector en span(s)."}, "en": {"titulo": "Membership on Vector Insertion", "explicacion": "Decomposes any vector in span(insert y s) into a scalar multiple of y plus a vector in span(s)."}, "pt": {"titulo": "Pertinência ao Inserir um Vetor", "explicacion": "Decompõe qualquer vetor de span(insert y s) como múltiplo de y mais um vetor em span(s)."}}}, "nonzero_span_atom": {"nombre": "nonzero_span_atom", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "theorem nonzero_span_atom (v : V) (hv : v ≠ 0) : IsAtom (span K {v} : Submodule K V)", "formula_latex": "v \\neq 0 \\implies \\operatorname{span}_K\\{v\\} \\text{ es un átomo en } \\mathcal{L}(V)", "traducciones": {"es": {"titulo": "Recta Generada como Átomo", "explicacion": "La recta generada por un vector no nulo es minimal entre los subespacios no triviales (átomo del retículo)."}, "en": {"titulo": "Span of Nonzero Vector is an Atom", "explicacion": "The line spanned by a nonzero vector is minimal among nontrivial subspaces in the lattice."}, "pt": {"titulo": "Reta Gerada como Átomo", "explicacion": "A reta gerada por um vetor não nulo é minimal entre os subespaços não triviais (átomo do reticulado)."}}}, "LinearIndependent": {"nombre": "LinearIndependent", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Defs.lean", "enunciado_formal": "def LinearIndependent (R : Type*) {ι M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (v : ι → M) : Prop := LinearMap.ker (Finsupp.linearCombination R v) = ⊥", "formula_latex": "\\operatorname{LinearIndependent}_R(v) \\iff \\ker(\\Phi_v) = \\{0\\}", "traducciones": {"es": {"titulo": "Definición de Independencia Lineal", "explicacion": "Una familia v es linealmente independiente exactamente cuando su operador de combinación lineal es inyectivo (núcleo trivial)."}, "en": {"titulo": "Linear Independence Definition", "explicacion": "A family v is linearly independent precisely when its linear combination map is injective (trivial kernel)."}, "pt": {"titulo": "Definição de Independência Linear", "explicacion": "Uma família v é linearmente independente exatamente quando seu operador de combinação linear é injetivo (núcleo trivial)."}}}, "linearIndependent_iff": {"nombre": "linearIndependent_iff", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Defs.lean", "enunciado_formal": "theorem linearIndependent_iff {v : ι → M} : LinearIndependent R v ↔ ∀ l, Finsupp.linearCombination R v l = 0 → l = 0", "formula_latex": "\\operatorname{LI}(v) \\iff \\left(\\sum_i c_i v_i = 0 \\implies \\forall i,\\, c_i = 0\\right)", "traducciones": {"es": {"titulo": "Criterio de Combinación Nula", "explicacion": "Traduce la independencia lineal a la forma clásica: la única combinación que da cero es la trivial."}, "en": {"titulo": "Zero Combination Criterion", "explicacion": "Translates linear independence to the classical form: only the zero coefficients sum to zero."}, "pt": {"titulo": "Critério da Combinação Nula", "explicacion": "Traduz a independência linear para a forma clássica: a única combinação que resulta em zero é a trivial."}}}, "linearIndependent_empty": {"nombre": "linearIndependent_empty", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Basic.lean", "enunciado_formal": "theorem linearIndependent_empty (R M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] : LinearIndependent R (fun x : Empty => (Empty.elim x : M))", "formula_latex": "\\operatorname{LinearIndependent}_R(\\emptyset)", "traducciones": {"es": {"titulo": "Independencia del Conjunto Vacío", "explicacion": "Caso base de inducción: la familia vacía de vectores es siempre linealmente independiente por vacuidad."}, "en": {"titulo": "Empty Family Independence", "explicacion": "Induction base case: the empty family of vectors is vacuously linearly independent."}, "pt": {"titulo": "Independência do Conjunto Vazio", "explicacion": "Caso base de indução: a família vazia de vetores é sempre linearmente independente por vacuidade."}}}, "LinearIndependent.ne_zero": {"nombre": "LinearIndependent.ne_zero", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Basic.lean", "enunciado_formal": "theorem LinearIndependent.ne_zero {v : ι → M} (hv : LinearIndependent R v) [Nontrivial R] (i : ι) : v i ≠ 0", "formula_latex": "\\operatorname{LI}(v) \\implies \\forall i,\\; v_i \\neq 0", "traducciones": {"es": {"titulo": "Ausencia del Vector Cero", "explicacion": "Sobre un anillo no trivial, ningún miembro de una familia independiente puede ser el vector cero."}, "en": {"titulo": "No Zero Vectors", "explicacion": "Over a nontrivial ring, no member of a linearly independent family can be zero."}, "pt": {"titulo": "Ausência do Vetor Zero", "explicacion": "Sobre um anel não trivial, nenhum membro de uma família independente pode ser o vetor zero."}}}, "LinearIndependent.mono": {"nombre": "LinearIndependent.mono", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Basic.lean", "enunciado_formal": "theorem LinearIndependent.mono {s t : Set M} (h : s ⊆ t) (hv : LinearIndependent R ((↑) : t → M)) : LinearIndependent R ((↑) : s → M)", "formula_latex": "S \\subseteq T \\land \\operatorname{LI}(T) \\implies \\operatorname{LI}(S)", "traducciones": {"es": {"titulo": "Herencia a Subconjuntos", "explicacion": "Todo subconjunto de un conjunto linealmente independiente hereda la independencia lineal."}, "en": {"titulo": "Subset Inheritance", "explicacion": "Every subset of a linearly independent set remains linearly independent."}, "pt": {"titulo": "Herança para Subconjuntos", "explicacion": "Todo subconjunto de um conjunto linearmente independente permanece linearmente independente."}}}, "LinearIndependent.insert": {"nombre": "LinearIndependent.insert", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Basic.lean", "enunciado_formal": "theorem LinearIndependent.insert {s : Set M} {x : M} (hs : LinearIndependent R ((↑) : s → M)) (hx : x ∉ Submodule.span R s) : LinearIndependent R ((↑) : insert x s → M)", "formula_latex": "\\operatorname{LI}(S) \\land x \\notin \\operatorname{span}(S) \\implies \\operatorname{LI}(S \\cup \\{x\\})", "traducciones": {"es": {"titulo": "Inserción Independiente", "explicacion": "Añadir un vector que no pertenece al generado de s preserva la independencia lineal."}, "en": {"titulo": "Independent Insertion", "explicacion": "Adjoining a vector outside the span of s preserves linear independence."}, "pt": {"titulo": "Inserção Independente", "explicacion": "Adicionar um vetor fora do gerado de s preserva a independência linear."}}}, "LinearIndependent.map'": {"nombre": "LinearIndependent.map'", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/LinearIndependent/Basic.lean", "enunciado_formal": "theorem LinearIndependent.map' {v : ι → M} (hv : LinearIndependent R v) (f : M →ₗ[R] M₂) (hf : Submodule.span R (Set.range v) ⊓ LinearMap.ker f = ⊥) : LinearIndependent R (f ∘ v)", "formula_latex": "\\operatorname{span}(v) \\cap \\ker(f) = \\{0\\} \\implies \\operatorname{LI}(f \\circ v)", "traducciones": {"es": {"titulo": "Imagen bajo Mapa Inyectivo", "explicacion": "Un mapa lineal inyectivo sobre el generado de v transforma una familia independiente en otra independiente."}, "en": {"titulo": "Image under Injective Map", "explicacion": "A linear map injective on the span of v maps an independent family to an independent family."}, "pt": {"titulo": "Imagem sob Mapa Injetivo", "explicacion": "Um mapa linear injetivo no gerado de v transforma uma família independente em outra independente."}}}, "Basis.ofVectorSpaceIndex.linearIndependent": {"nombre": "Basis.ofVectorSpaceIndex.linearIndependent", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "theorem ofVectorSpaceIndex.linearIndependent :     LinearIndependent K ((↑) : ofVectorSpaceIndex K V → V)", "formula_latex": "\\operatorname{LinearIndependent}_K(\\operatorname{ofVectorSpaceIndex}(K, V))", "traducciones": {"es": {"titulo": "Independencia del Índice Canónico", "explicacion": "Certifica que el conjunto seleccionado por el lema de Zorn para construir una base es linealmente independiente."}, "en": {"titulo": "Independence of Canonical Basis Index", "explicacion": "Certifies that the maximal subset chosen via Zorn's lemma for a basis is linearly independent."}, "pt": {"titulo": "Independência do Índice Canônico", "explicacion": "Certifica que o conjunto selecionado via lema de Zorn para construir uma base é linearmente independente."}}}, "Module.Basis": {"nombre": "Module.Basis", "tipo": "structure", "archivo_origen": "Mathlib/LinearAlgebra/Basis/Defs.lean", "enunciado_formal": "structure Module.Basis (ι : Type*) (R : Type*) (M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] where repr : M ≃ₗ[R] (ι →₀ R)", "formula_latex": "M \\simeq_R (\\iota \\to_0 R)", "traducciones": {"es": {"titulo": "Estructura Basis (Base)", "explicacion": "Una base se representa directamente mediante el isomorfismo lineal `repr` que asigna a cada vector sus coordenadas únicas."}, "en": {"titulo": "Basis Structure", "explicacion": "A basis is represented directly by the linear equivalence `repr` assigning each vector its unique coordinates."}, "pt": {"titulo": "Estrutura Basis (Base)", "explicacion": "Uma base é representada diretamente pelo isomorfismo linear `repr` que atribui a cada vetor suas coordenadas únicas."}}}, "Basis.repr": {"nombre": "Basis.repr", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Basis/Defs.lean", "enunciado_formal": "def Basis.repr (b : Module.Basis ι R M) : M ≃ₗ[R] (ι →₀ R)", "formula_latex": "b.\\mathrm{repr}(x) = (c_i)_{i \\in \\iota} \\iff x = \\sum_i c_i b_i", "traducciones": {"es": {"titulo": "Isomorfismo de Coordenadas", "explicacion": "Convierte cualquier vector del espacio en su representación única como función de soporte finito en la base."}, "en": {"titulo": "Coordinate Representation", "explicacion": "Converts any vector into its unique finitely supported coordinate representation in the basis."}, "pt": {"titulo": "Isomorfismo de Coordenadas", "explicacion": "Converte qualquer vetor do espaço em sua representação única como função de suporte finito na base."}}}, "Basis.extend": {"nombre": "Basis.extend", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "noncomputable def extend (hs : LinearIndependent K ((↑) : s → V)) :     Basis (hs.extend (subset_univ s)) K V", "formula_latex": "\\operatorname{LI}(s) \\implies \\exists B \\supseteq s : \\operatorname{Basis}(B, K, V)", "traducciones": {"es": {"titulo": "Teorema de Extensión a Base", "explicacion": "Extiende cualquier subconjunto linealmente independiente s a una base completa del espacio vectorial V."}, "en": {"titulo": "Basis Extension Theorem", "explicacion": "Extends any linearly independent subset s to a full basis of the vector space V."}, "pt": {"titulo": "Teorema de Extensão de Base", "explicacion": "Estende qualquer subconjunto linearmente independente s para uma base completa do espaço vetorial V."}}}, "Basis.exists_basis": {"nombre": "Basis.exists_basis", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "theorem exists_basis : ∃ s : Set V, Nonempty (Basis s K V)", "formula_latex": "\\forall V,\\; \\exists s \\subseteq V : \\operatorname{Nonempty}(\\operatorname{Basis}(s, K, V))", "traducciones": {"es": {"titulo": "Existencia de Base (Hamel)", "explicacion": "Extendiendo el conjunto vacío mediante el lema de Zorn se prueba que todo espacio vectorial tiene al menos una base."}, "en": {"titulo": "Existence of a Basis (Hamel)", "explicacion": "Extending the empty set via Zorn's lemma proves every vector space possesses a basis."}, "pt": {"titulo": "Existência de Base (Hamel)", "explicacion": "Estendendo o conjunto vazio via lema de Zorn prova-se que todo espaço vetorial possui uma base."}}}, "Basis.ofVectorSpaceIndex": {"nombre": "Basis.ofVectorSpaceIndex", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "noncomputable def ofVectorSpaceIndex : Set V", "formula_latex": "\\mathcal{B}_V \\subseteq V", "traducciones": {"es": {"titulo": "Índice Canónico de Base", "explicacion": "Subconjunto maximal independiente elegido para indexar la base canónica de un espacio vectorial."}, "en": {"titulo": "Canonical Basis Index Set", "explicacion": "Maximal linearly independent subset chosen to index the canonical basis of a vector space."}, "pt": {"titulo": "Índice Canônico de Base", "explicacion": "Subconjunto maximal independente escolhido para indexar a base canônica de um espaço vetorial."}}}, "Basis.ofVectorSpace": {"nombre": "Basis.ofVectorSpace", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "noncomputable def ofVectorSpace : Basis (ofVectorSpaceIndex K V) K V", "formula_latex": "\\operatorname{Basis}(\\mathcal{B}_V, K, V)", "traducciones": {"es": {"titulo": "Base Canónica del Espacio", "explicacion": "Construye una instancia explícita (no computable) de base para cualquier K-espacio vectorial V."}, "en": {"titulo": "Canonical Space Basis", "explicacion": "Constructs an explicit (noncomputable) basis instance for any K-vector space V."}, "pt": {"titulo": "Base Canônica do Espaço", "explicacion": "Constrói uma instância explícita (não computável) de base para qualquer K-espaço vetorial V."}}}, "VectorSpace.card_fintype": {"nombre": "VectorSpace.card_fintype", "tipo": "theorem", "archivo_origen": "Mathlib/LinearAlgebra/Basis/VectorSpace.lean", "enunciado_formal": "theorem VectorSpace.card_fintype [Fintype K] [Fintype V] : ∃ n : ℕ, card V = card K ^ n", "formula_latex": "|V| = |K|^n \\quad (\\exists n \\in \\mathbb{N})", "traducciones": {"es": {"titulo": "Cardinalidad de Espacios Finitos", "explicacion": "Gracias a la biyección de coordenadas `Basis.repr`, el número de vectores es una potencia del cuerpo base."}, "en": {"titulo": "Finite Vector Space Cardinality", "explicacion": "Using the coordinate equivalence `Basis.repr`, the number of vectors is a power of the base field size."}, "pt": {"titulo": "Cardinalidade de Espaços Finitos", "explicacion": "Graças à bijeção de coordenadas `Basis.repr`, o número de vetores é uma potência do corpo base."}}}, "Basis.flag": {"nombre": "Basis.flag", "tipo": "def", "archivo_origen": "Mathlib/LinearAlgebra/Basis/Flag.lean", "enunciado_formal": "def flag (b : Basis (Fin n) R M) (k : Fin (n + 1)) : Submodule R M", "formula_latex": "0 = V_0 \\subsetneq V_1 \\subsetneq \\dots \\subsetneq V_n = M", "traducciones": {"es": {"titulo": "Bandera Completa de Subespacios", "explicacion": "Para una base ordenada finita de tamaño n, define la cadena estrictamente creciente de subespacios de dimensión 0 a n."}, "en": {"titulo": "Complete Flag of Subspaces", "explicacion": "For a finite ordered basis of size n, defines the strictly increasing chain of subspaces from dimension 0 to n."}, "pt": {"titulo": "Bandeira Completa de Subespaços", "explicacion": "Para uma base ordenada finita de tamanho n, define a cadeia estritamente crescente de subespaços de dimensão 0 a n."}}}, "MetricSpace": {"nombre": "MetricSpace", "tipo": "class", "archivo_origen": "Mathlib/Topology/MetricSpace/Basic.lean", "enunciado_formal": "class MetricSpace (α : Type u) extends PseudoMetricSpace α : Type u where   eq_of_dist_eq_zero : ∀ {x y : α}, dist x y = 0 → x = y", "formula_latex": "d(x,y) = 0 \\iff x = y,\\quad d(x,z) \\le d(x,y) + d(y,z)", "traducciones": {"es": {"titulo": "Clase MetricSpace", "explicacion": "Define un espacio métrico con función de distancia simétrica, no negativa y definida positiva."}, "en": {"titulo": "MetricSpace Class", "explicacion": "Defines a metric space with a symmetric, non-negative, positive-definite distance function."}, "pt": {"titulo": "Classe MetricSpace", "explicacion": "Define um espaço métrico com função de distância simétrica, não negativa e definida positiva."}}}, "dist_self": {"nombre": "dist_self", "tipo": "theorem", "archivo_origen": "Mathlib/Topology/MetricSpace/Basic.lean", "enunciado_formal": "theorem dist_self (x : α) : dist x x = 0", "formula_latex": "d(x, x) = 0", "traducciones": {"es": {"titulo": "Distancia Nula a Sí Mismo", "explicacion": "La distancia de cualquier punto a sí mismo es cero."}, "en": {"titulo": "Zero Self-Distance", "explicacion": "The distance from any point to itself is zero."}, "pt": {"titulo": "Distância Nula a Si Mesmo", "explicacion": "A distância de qualquer ponto a si mesmo é zero."}}}, "dist_comm": {"nombre": "dist_comm", "tipo": "theorem", "archivo_origen": "Mathlib/Topology/MetricSpace/Basic.lean", "enunciado_formal": "theorem dist_comm (x y : α) : dist x y = dist y x", "formula_latex": "d(x, y) = d(y, x)", "traducciones": {"es": {"titulo": "Simetría de la Métrica", "explicacion": "La distancia entre x e y coincide con la distancia entre y y x."}, "en": {"titulo": "Metric Symmetry", "explicacion": "The distance from x to y equals the distance from y to x."}, "pt": {"titulo": "Simetria da Métrica", "explicacion": "A distância de x a y coincide com a distância de y a x."}}}, "dist_triangle": {"nombre": "dist_triangle", "tipo": "theorem", "archivo_origen": "Mathlib/Topology/MetricSpace/Basic.lean", "enunciado_formal": "theorem dist_triangle (x y z : α) : dist x z ≤ dist x y + dist y z", "formula_latex": "d(x, z) \\le d(x, y) + d(y, z)", "traducciones": {"es": {"titulo": "Desigualdad Triangular", "explicacion": "El camino directo entre dos puntos nunca supera la suma de las distancias pasando por un tercero."}, "en": {"titulo": "Triangle Inequality", "explicacion": "The direct distance between two points never exceeds the sum via a third point."}, "pt": {"titulo": "Desigualdade Triangular", "explicacion": "A distância direta entre dois pontos nunca supera a soma passando por um terceiro."}}}, "Filter.atTop": {"nombre": "Filter.atTop", "tipo": "def", "archivo_origen": "Mathlib/Order/Filter/AtTopBot.lean", "enunciado_formal": "def atTop [Preorder α] : Filter α", "formula_latex": "\\operatorname{atTop} = \\bigcap_{a} \\{S \\mid [a, \\infty) \\subseteq S\\}", "traducciones": {"es": {"titulo": "Filtro atTop (Al Infinito)", "explicacion": "Formaliza la noción de 'para todo n suficientemente grande' en cualquier preorden."}, "en": {"titulo": "atTop Filter (At Infinity)", "explicacion": "Formalizes the notion of 'for all sufficiently large n' in any preorder."}, "pt": {"titulo": "Filtro atTop (No Infinito)", "explicacion": "Formaliza a noção de 'para todo n suficientemente grande' em qualquer pré-ordem."}}}, "tendsto_pow_atTop_nhds_zero_of_lt_one": {"nombre": "tendsto_pow_atTop_nhds_zero_of_lt_one", "tipo": "theorem", "archivo_origen": "Mathlib/Analysis/SpecificLimits/Basic.lean", "enunciado_formal": "theorem tendsto_pow_atTop_nhds_zero_of_lt_one {𝕜 : Type*} [LinearOrderedField 𝕜] [Archimedean 𝕜]     [TopologicalSpace 𝕜] [OrderTopology 𝕜] {r : 𝕜} (h₁ : 0 ≤ r) (h₂ : r < 1) :     Tendsto (fun n : ℕ ↦ r ^ n) atTop (𝓝 0)", "formula_latex": "0 \\le r < 1 \\implies \\lim_{n \\to \\infty} r^n = 0", "traducciones": {"es": {"titulo": "Límite de Sucesión Geométrica", "explicacion": "Toda potencia rⁿ con 0 ≤ r < 1 converge a 0 cuando n → ∞."}, "en": {"titulo": "Geometric Sequence Limit", "explicacion": "Every power rⁿ with 0 ≤ r < 1 converges to 0 as n → ∞."}, "pt": {"titulo": "Limite de Sequência Geométrica", "explicacion": "Toda potência rⁿ com 0 ≤ r < 1 converge a 0 quando n → ∞."}}}, "tendsto_inv_atTop_zero": {"nombre": "tendsto_inv_atTop_zero", "tipo": "theorem", "archivo_origen": "Mathlib/Analysis/SpecificLimits/Basic.lean", "enunciado_formal": "theorem tendsto_inv_atTop_zero : Tendsto (fun x : ℝ => x⁻¹) atTop (𝓝 0)", "formula_latex": "\\lim_{x \\to \\infty} \\frac{1}{x} = 0", "traducciones": {"es": {"titulo": "Límite del Recíproco", "explicacion": "Demuestra que 1/x tiende a 0 bajo el filtro atTop."}, "en": {"titulo": "Reciprocal Limit", "explicacion": "Proves that 1/x tends to 0 under the atTop filter."}, "pt": {"titulo": "Limite do Recíproco", "explicacion": "Demonstra que 1/x tende a 0 sob o filtro atTop."}}}, "summable_geometric_of_lt_one": {"nombre": "summable_geometric_of_lt_one", "tipo": "theorem", "archivo_origen": "Mathlib/Analysis/SpecificLimits/Basic.lean", "enunciado_formal": "theorem summable_geometric_of_lt_one {r : ℝ} (h₁ : 0 ≤ r) (h₂ : r < 1) :     Summable fun n : ℕ ↦ r ^ n", "formula_latex": "0 \\le r < 1 \\implies \\sum_{n=0}^{\\infty} r^n < \\infty", "traducciones": {"es": {"titulo": "Convergencia de Serie Geométrica", "explicacion": "Garantiza que la serie geométrica es sumable cuando 0 ≤ r < 1."}, "en": {"titulo": "Geometric Series Convergence", "explicacion": "Guarantees that the geometric series is summable when 0 ≤ r < 1."}, "pt": {"titulo": "Convergência da Série Geométrica", "explicacion": "Garante que a série geométrica é somável quando 0 ≤ r < 1."}}}, "TopologicalSpace": {"nombre": "TopologicalSpace", "tipo": "class", "archivo_origen": "Mathlib/Topology/Basic.lean", "enunciado_formal": "class TopologicalSpace (X : Type u) where IsOpen : Set X → Prop", "formula_latex": "\\emptyset, X \\in \\tau,\\quad U \\cap V \\in \\tau,\\quad \\bigcup_i U_i \\in \\tau", "traducciones": {"es": {"titulo": "Clase TopologicalSpace", "explicacion": "Define una topología especificando el predicado IsOpen cerrado bajo intersecciones finitas y uniones arbitrarias."}, "en": {"titulo": "TopologicalSpace Class", "explicacion": "Defines a topology via IsOpen closed under finite intersections and arbitrary unions."}, "pt": {"titulo": "Classe TopologicalSpace", "explicacion": "Define uma topologia via IsOpen fechada sob interseções finitas e uniões arbitrárias."}}}, "isOpen_univ": {"nombre": "isOpen_univ", "tipo": "theorem", "archivo_origen": "Mathlib/Topology/Basic.lean", "enunciado_formal": "theorem isOpen_univ [TopologicalSpace X] : IsOpen (Set.univ : Set X)", "formula_latex": "X \\in \\tau", "traducciones": {"es": {"titulo": "El Espacio Total es Abierto", "explicacion": "El conjunto universal X siempre pertenece a la topología."}, "en": {"titulo": "Whole Space is Open", "explicacion": "The universal set X always belongs to the topology."}, "pt": {"titulo": "O Espaço Total é Aberto", "explicacion": "O conjunto universal X sempre pertence à topologia."}}}, "IsClosed": {"nombre": "IsClosed", "tipo": "def", "archivo_origen": "Mathlib/Topology/Basic.lean", "enunciado_formal": "def IsClosed [TopologicalSpace X] (s : Set X) : Prop := IsOpen sᶜ", "formula_latex": "F \\text{ cerrado} \\iff X \\setminus F \\in \\tau", "traducciones": {"es": {"titulo": "Conjunto Cerrado", "explicacion": "Un subconjunto es cerrado cuando su complemento es abierto."}, "en": {"titulo": "Closed Set", "explicacion": "A subset is closed when its complement is open."}, "pt": {"titulo": "Conjunto Fechado", "explicacion": "Um subconjunto é fechado quando seu complemento é aberto."}}}, "Continuous": {"nombre": "Continuous", "tipo": "def", "archivo_origen": "Mathlib/Topology/Basic.lean", "enunciado_formal": "def Continuous [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) : Prop := ∀ s, IsOpen s → IsOpen (f ⁻¹' s)", "formula_latex": "f \\text{ continua} \\iff \\forall U \\in \\tau_Y,\\; f^{-1}(U) \\in \\tau_X", "traducciones": {"es": {"titulo": "Definición de Continuidad", "explicacion": "Una función es continua si la preimagen de todo abierto es abierta."}, "en": {"titulo": "Continuity Definition", "explicacion": "A function is continuous if preimages of open sets are open."}, "pt": {"titulo": "Definição de Continuidade", "explicacion": "Uma função é contínua se a pré-imagem de todo aberto é aberta."}}}, "ContinuousMap": {"nombre": "ContinuousMap", "tipo": "structure", "archivo_origen": "Mathlib/Topology/ContinuousFunction/Basic.lean", "enunciado_formal": "structure ContinuousMap (α β : Type*) [TopologicalSpace α] [TopologicalSpace β] where      protected toFun : α → β      protected continuous_toFun : Continuous toFun", "formula_latex": "C(\\alpha, \\beta) = \\{f : \\alpha \\to \\beta \\mid f \\text{ continua}\\}", "traducciones": {"es": {"titulo": "Estructura ContinuousMap", "explicacion": "Empaqueta una función junto con la prueba de su continuidad."}, "en": {"titulo": "ContinuousMap Structure", "explicacion": "Bundles a function together with a proof of its continuity."}, "pt": {"titulo": "Estrutura ContinuousMap", "explicacion": "Empacota uma função junto com a prova de sua continuidade."}}}, "IsCompact": {"nombre": "IsCompact", "tipo": "def", "archivo_origen": "Mathlib/Topology/Compactness/Compact.lean", "enunciado_formal": "def IsCompact [TopologicalSpace X] (s : Set X) : Prop := ∀ ⦃f⦄ [NeBot f], f ≤ 𝓟 s → ∃ a ∈ s, ClusterPt a f", "formula_latex": "K \\text{ compacto} \\iff \\forall \\mathcal{F} \\le \\mathcal{P}(K),\\; \\exists a \\in K : \\operatorname{ClusterPt}(a, \\mathcal{F})", "traducciones": {"es": {"titulo": "Compacidad vía Filtros", "explicacion": "Todo filtro propio soportado en K tiene al menos un punto de aglomeración en K."}, "en": {"titulo": "Filter-Based Compactness", "explicacion": "Every proper filter supported on K has a cluster point in K."}, "pt": {"titulo": "Compacidade via Filtros", "explicacion": "Todo filtro próprio suportado em K possui um ponto de acumulação em K."}}}, "IsCompact.elim_finite_subcover": {"nombre": "IsCompact.elim_finite_subcover", "tipo": "theorem", "archivo_origen": "Mathlib/Topology/Compactness/Compact.lean", "enunciado_formal": "theorem IsCompact.elim_finite_subcover {ι : Type v} (hs : IsCompact s) (U : ι → Set X)     (hUo : ∀ i, IsOpen (U i)) (hsU : s ⊆ ⋃ i, U i) : ∃ t : Finset ι, s ⊆ ⋃ i ∈ t, U i", "formula_latex": "s \\subseteq \\bigcup_i U_i \\implies \\exists F \\text{ finito} : s \\subseteq \\bigcup_{i \\in F} U_i", "traducciones": {"es": {"titulo": "Subcubierta Finita", "explicacion": "Toda cubierta abierta de un conjunto compacto admite una subcubierta finita."}, "en": {"titulo": "Finite Subcover", "explicacion": "Every open cover of a compact set admits a finite subcover."}, "pt": {"titulo": "Subcobertura Finita", "explicacion": "Toda cobertura aberta de um conjunto compacto admite uma subcobertura finita."}}}, "IsCompact.image": {"nombre": "IsCompact.image", "tipo": "theorem", "archivo_origen": "Mathlib/Topology/Compactness/Compact.lean", "enunciado_formal": "theorem IsCompact.image {f : X → Y} (hs : IsCompact s) (hf : Continuous f) : IsCompact (f '' s)", "formula_latex": "K \\text{ compacto} \\land f \\text{ continua} \\implies f(K) \\text{ compacto}", "traducciones": {"es": {"titulo": "Imagen Continua de Compacto", "explicacion": "La imagen de un conjunto compacto bajo una función continua es compacta."}, "en": {"titulo": "Continuous Image of Compact Set", "explicacion": "The image of a compact set under a continuous map is compact."}, "pt": {"titulo": "Imagem Contínua de Compacto", "explicacion": "A imagem de um conjunto compacto sob uma função contínua é compacta."}}}}, "ui": {"es": {"badge": "Curso Lean 4 · Mathlib4", "objects_heading": "Objetos Formales Clave", "deps_label": "Dependencias previas:", "no_deps": "Definición raíz (sin prerrequisitos internos)", "dep_card_title": "Definición / Lema Previo", "source_label": "Origen:", "challenge_heading": "Mini-Reto Interactivo", "verify_btn": "Verificar respuesta", "correct_msg": "¡Correcto! ", "wrong_msg": "Respuesta incorrecta. Intenta de nuevo.", "select_msg": "Selecciona una opción antes de verificar.", "complete_btn": "Completar lección y continuar al quiz", "completed_toast": "Progreso enviado a la app."}, "en": {"badge": "Lean 4 Course · Mathlib4", "objects_heading": "Key Formal Declarations", "deps_label": "Prerequisites:", "no_deps": "Root definition (no internal prerequisites)", "dep_card_title": "Prerequisite Lemma / Definition", "source_label": "Source:", "challenge_heading": "Interactive Mini-Challenge", "verify_btn": "Check answer", "correct_msg": "Correct! ", "wrong_msg": "Incorrect answer. Try again.", "select_msg": "Select an option before checking.", "complete_btn": "Complete lesson and open quiz", "completed_toast": "Progress sent to the app."}, "pt": {"badge": "Curso Lean 4 · Mathlib4", "objects_heading": "Declarações Formais-Chave", "deps_label": "Dependências prévias:", "no_deps": "Definição raiz (sem pré-requisitos internos)", "dep_card_title": "Lema / Definição Prévia", "source_label": "Origem:", "challenge_heading": "Mini-Desafio Interativo", "verify_btn": "Verificar resposta", "correct_msg": "Correto! ", "wrong_msg": "Resposta incorreta. Tente novamente.", "select_msg": "Selecione uma opção antes de verificar.", "complete_btn": "Concluir lição e abrir quiz", "completed_toast": "Progresso enviado para o app."}}};
+    let currentLang = 'es';
+    let selectedOption = null;
+    const openDeps = {};
+
+    function getInitialLanguage() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = (params.get('lang') || '').toLowerCase();
+      return ['es', 'en', 'pt'].includes(qLang) ? qLang : 'es';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMathElements() {
+      document.querySelectorAll('[data-latex]').forEach((el) => {
+        const tex = el.getAttribute('data-latex') || '';
+        if (window.katex && typeof window.katex.render === 'function') {
+          try {
+            window.katex.render(tex, el, { displayMode: true, throwOnError: false });
+          } catch (_) {
+            el.textContent = tex;
+          }
+        } else {
+          el.textContent = tex;
+        }
+      });
+    }
+
+    function toggleDependency(cardIdx, depName) {
+      openDeps[cardIdx] = openDeps[cardIdx] === depName ? null : depName;
+      renderObjects();
+    }
+
+    function renderObjects() {
+      const ui = LESSON_DATA.ui[currentLang];
+      const container = document.getElementById('objects-list');
+      container.innerHTML = '';
+
+      LESSON_DATA.objetos.forEach((obj, idx) => {
+        const tr = obj.traducciones[currentLang] || obj.traducciones.es;
+        const deps = obj.dependencias_previas || [];
+        const activeDep = openDeps[idx] || null;
+
+        let depsHtml = '';
+        if (deps.length === 0) {
+          depsHtml = `<span class="deps-label">${escapeHtml(ui.no_deps)}</span>`;
+        } else {
+          depsHtml = `<span class="deps-label">${escapeHtml(ui.deps_label)}</span>` +
+            deps.map((d) => {
+              const cls = activeDep === d ? 'chip active' : 'chip';
+              return `<button type="button" class="${cls}" onclick="toggleDependency(${idx}, '${d.replace(/'/g, "\\'")}')">${escapeHtml(d)}</button>`;
+            }).join('');
+        }
+
+        let depCardHtml = '';
+        if (activeDep && LESSON_DATA.definitions[activeDep]) {
+          const defObj = LESSON_DATA.definitions[activeDep];
+          const defTr = defObj.traducciones[currentLang] || defObj.traducciones.es;
+          depCardHtml = `
+            <div class="dep-card open">
+              <div class="dep-card-head">
+                <span class="dep-card-label">${escapeHtml(ui.dep_card_title)} · ${escapeHtml(defObj.nombre)}</span>
+                <button type="button" class="dep-close" onclick="toggleDependency(${idx}, '${activeDep.replace(/'/g, "\\'")}')">✕</button>
+              </div>
+              <p class="explanation" style="margin-bottom:8px;"><strong>${escapeHtml(defTr.titulo)}:</strong> ${escapeHtml(defTr.explicacion)}</p>
+              <pre class="lean-code" style="margin-bottom:4px;">${escapeHtml(defObj.enunciado_formal)}</pre>
+              <div class="meta-source">${escapeHtml(ui.source_label)} ${escapeHtml(defObj.archivo_origen)}</div>
+            </div>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-header">
+            <h3 class="card-title">${escapeHtml(tr.titulo)}</h3>
+            <span class="kind-pill">${escapeHtml(obj.tipo)} · L${obj.nivel}</span>
+          </div>
+          <div class="decl-name">${escapeHtml(obj.nombre)}</div>
+          <p class="explanation">${escapeHtml(tr.explicacion)}</p>
+          <div class="math-box" data-latex="${escapeHtml(obj.formula_latex)}"></div>
+          <pre class="lean-code">${escapeHtml(obj.enunciado_formal)}</pre>
+          <div class="meta-source">${escapeHtml(ui.source_label)} ${escapeHtml(obj.archivo_origen)}</div>
+          <div class="deps-row">${depsHtml}</div>
+          ${depCardHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      renderMathElements();
+    }
+
+    function renderChallenge() {
+      const ui = LESSON_DATA.ui[currentLang];
+      const reto = LESSON_DATA.mini_reto;
+      document.getElementById('challenge-heading').textContent = ui.challenge_heading;
+      document.getElementById('challenge-question').textContent = reto.pregunta[currentLang] || reto.pregunta.es;
+      document.getElementById('verify-btn').textContent = ui.verify_btn;
+
+      const optionsBox = document.getElementById('challenge-options');
+      optionsBox.innerHTML = '';
+      const opts = reto.opciones[currentLang] || reto.opciones.es;
+      opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = selectedOption === idx ? 'option-btn selected' : 'option-btn';
+        btn.textContent = optText;
+        btn.onclick = () => {
+          selectedOption = idx;
+          renderChallenge();
+        };
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function verifyChallenge() {
+      const ui = LESSON_DATA.ui[currentLang];
+      const reto = LESSON_DATA.mini_reto;
+      const fb = document.getElementById('challenge-feedback');
+      if (selectedOption === null) {
+        fb.className = 'feedback err';
+        fb.textContent = ui.select_msg;
+        return;
+      }
+      if (selectedOption === reto.indice_correcto) {
+        fb.className = 'feedback ok';
+        fb.textContent = ui.correct_msg + (reto.explicacion[currentLang] || reto.explicacion.es);
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = ui.wrong_msg;
+      }
+    }
+
+    function completeLesson() {
+      const payload = JSON.stringify({ action: 'complete_lesson', modulo: LESSON_DATA.modulo });
+      if (typeof FlutterBridge !== 'undefined' && FlutterBridge && typeof FlutterBridge.postMessage === 'function') {
+        FlutterBridge.postMessage(payload);
+      }
+      const toast = document.getElementById('complete-toast');
+      toast.className = 'feedback ok';
+      toast.textContent = LESSON_DATA.ui[currentLang].completed_toast;
+    }
+
+    window.setLanguage = function(lang) {
+      const normalized = String(lang || '').toLowerCase();
+      if (!['es', 'en', 'pt'].includes(normalized)) return;
+      currentLang = normalized;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+      });
+
+      const ui = LESSON_DATA.ui[currentLang];
+      const modTr = LESSON_DATA.traducciones[currentLang] || LESSON_DATA.traducciones.es;
+      document.documentElement.lang = currentLang;
+      document.getElementById('course-badge').textContent = ui.badge;
+      document.getElementById('module-title').textContent = modTr.titulo;
+      document.getElementById('module-desc').textContent = modTr.descripcion;
+      document.getElementById('objects-heading').textContent = ui.objects_heading;
+      document.getElementById('complete-btn').textContent = ui.complete_btn;
+
+      renderObjects();
+      renderChallenge();
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.setLanguage(getInitialLanguage());
+      window.addEventListener('load', renderMathElements);
+    });
+  </script>
+</body>
+</html>

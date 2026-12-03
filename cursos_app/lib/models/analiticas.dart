@@ -3,16 +3,22 @@ import 'json_parsers.dart';
 
 @immutable
 class RendimientoModulo {
+  final int? cursoId;
+  final String? cursoTitulo;
   final String modulo;
   final double puntaje;
 
   const RendimientoModulo({
+    this.cursoId,
+    this.cursoTitulo,
     required this.modulo,
     required this.puntaje,
   });
 
   factory RendimientoModulo.fromJson(Map<String, dynamic> json) {
     return RendimientoModulo(
+      cursoId: json['curso_id'] != null ? parseSafeInt(json['curso_id']) : null,
+      cursoTitulo: json['curso_titulo']?.toString(),
       modulo: (json['modulo'] ?? '').toString(),
       puntaje: parseSafeDouble(json['puntaje']),
     );

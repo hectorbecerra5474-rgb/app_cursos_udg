@@ -123,11 +123,15 @@ class CatalogScreen extends StatelessWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      '${curso.duracionHoras} ${l10n.durationHours} · ${curso.nivel}',
-                                      style: Theme.of(context).textTheme.bodySmall,
+                                    Expanded(
+                                      child: Text(
+                                        '${curso.duracionHoras} ${l10n.durationHours} · ${curso.nivel}',
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                    if (curso.inscripcion != null)
+                                    if (curso.inscripcion != null) ...[
+                                      const SizedBox(width: 8),
                                       Text(
                                         '${curso.inscripcion!.estado} (${curso.inscripcion!.progresoPorcentaje}%)',
                                         style: const TextStyle(
@@ -135,6 +139,7 @@ class CatalogScreen extends StatelessWidget {
                                           color: Colors.green,
                                         ),
                                       ),
+                                    ],
                                   ],
                                 ),
                               ],
